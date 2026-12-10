@@ -1,0 +1,7 @@
+assets/avatares/b-cris-idle.png
+assets/avatares/b-cris-attack.png
+assets/avatares/b-cris-attackMirror.png
+assets/avatares/b-cris-attackDown.png
+assets/avatares/b-cris-hurt.png
+assets/avatares/b-cris-win.png
+assets/avatares/b-cris-lose.png
