@@ -247,6 +247,35 @@
       </p>
     </div>
 
+    <!-- NUEVO: Control del Fondo del mapa -->
+    <div class="bg-slate-950/70 border border-amber-500/30 rounded-2xl p-3 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-400">🖼️ Fondo del Mapa</p>
+        <button onclick="resetBackgroundTransform()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 border border-slate-700 transition">🔄 Reset</button>
+      </div>
+      <div>
+        <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+          <span class="text-amber-300">Zoom Fondo</span><span id="bg-zoom-label" class="text-white font-mono">1.00x</span>
+        </div>
+        <input id="bg-zoom-slider" type="range" min="0.3" max="3" step="0.01" value="1" oninput="setBgZoom(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+      </div>
+      <div>
+        <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+          <span class="text-emerald-300">Offset Y Fondo</span><span id="bg-y-label" class="text-white font-mono">0px</span>
+        </div>
+        <input id="bg-y-slider" type="range" min="-500" max="500" step="1" value="0" oninput="setBgOffsetY(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+      </div>
+      <div>
+        <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+          <span class="text-rose-300">Offset X Fondo</span><span id="bg-x-label" class="text-white font-mono">0px</span>
+        </div>
+        <input id="bg-x-slider" type="range" min="-500" max="500" step="1" value="0" oninput="setBgOffsetX(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+      </div>
+      <p class="text-[10px] text-slate-500 italic leading-tight pt-1.5 border-t border-slate-800">
+        Ajusta el fondo independientemente de la cámara de los luchadores.
+      </p>
+    </div>
+
     <div class="bg-slate-950/70 border border-fuchsia-500/30 rounded-2xl p-3 space-y-2">
       <p class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-400">🎭 Avatares y Fondo</p>
       <div class="grid grid-cols-2 gap-2">
@@ -418,16 +447,17 @@
       superFlashAlpha:0, superFlashColor:'#a855f7', superRings:[],
       comboRush:null, superSeq:null, inputLocked:false,
       camera: { zoom: 1.0, offsetX: 0, offsetY: 0, isDragging: false, dragStartX: 0, dragStartY: 0, startOffsetX: 0, startOffsetY: 0 },
+      // Nuevo: transformación independiente del fondo
+      bgTransform: { zoom: 1.0, offsetX: 0, offsetY: 0 },
       fighterDistance: 0.34,
       backgroundImage: null,
       avatarsManifest: { blue: [], red: [] },
       bgManifest: [],
-      // Donation MVP tracking
-      donations: {}, // { username: totalAmount }
+      donations: {},
       roundsTotal: 5,
       prizeText: '$50.000',
       currentRound: 1,
-      matchWinner: null // 'blue' | 'red' | null (MVP overall)
+      matchWinner: null
     };
 
     const canvas = document.getElementById('battle-canvas');
@@ -521,6 +551,7 @@
     }
     window.addEventListener('resize', resizeCanvas);
 
+    // === Cámara (luchadores) ===
     function setCameraZoom(val) { state.camera.zoom = parseFloat(val); updateCameraUI(); }
     function setCameraOffsetY(val) { state.camera.offsetY = parseFloat(val); updateCameraUI(); }
     function setCameraOffsetX(val) { state.camera.offsetX = parseFloat(val); updateCameraUI(); }
@@ -534,6 +565,17 @@
     function setFighterDistance(val) {
       state.fighterDistance = parseFloat(val);
       document.getElementById('cam-dist-label').textContent = state.fighterDistance.toFixed(2);
+    }
+
+    // === Fondo del mapa (transformación independiente) ===
+    function setBgZoom(val) { state.bgTransform.zoom = parseFloat(val); updateBgUI(); }
+    function setBgOffsetX(val) { state.bgTransform.offsetX = parseFloat(val); updateBgUI(); }
+    function setBgOffsetY(val) { state.bgTransform.offsetY = parseFloat(val); updateBgUI(); }
+    function resetBackgroundTransform() { state.bgTransform.zoom = 1; state.bgTransform.offsetX = 0; state.bgTransform.offsetY = 0; updateBgUI(); }
+    function updateBgUI() {
+      const zs = document.getElementById('bg-zoom-slider'); if(zs){zs.value=state.bgTransform.zoom; document.getElementById('bg-zoom-label').textContent=state.bgTransform.zoom.toFixed(2)+'x';}
+      const ys = document.getElementById('bg-y-slider'); if(ys){ys.value=state.bgTransform.offsetY; document.getElementById('bg-y-label').textContent=Math.round(state.bgTransform.offsetY)+'px';}
+      const xs = document.getElementById('bg-x-slider'); if(xs){xs.value=state.bgTransform.offsetX; document.getElementById('bg-x-label').textContent=Math.round(state.bgTransform.offsetX)+'px';}
     }
 
     canvasContainer.addEventListener('wheel', (e) => { e.preventDefault(); const delta = e.deltaY > 0 ? -0.08 : 0.08; state.camera.zoom = Math.max(0.4, Math.min(2.5, state.camera.zoom + delta)); updateCameraUI(); }, { passive: false });
@@ -595,7 +637,12 @@
       const tryLoad = () => {
         if (idx >= tryExts.length) { state.backgroundImage = null; return; }
         const img = new Image();
-        img.onload = () => { state.backgroundImage = img; };
+        img.onload = () => {
+          state.backgroundImage = img;
+          // Resetear transformación al cambiar de fondo para que se vea centrado
+          state.bgTransform = { zoom: 1, offsetX: 0, offsetY: 0 };
+          updateBgUI();
+        };
         img.onerror = () => { idx++; tryLoad(); };
         img.src = `assets/fondos/m-${name}.${tryExts[idx]}`;
       };
@@ -650,7 +697,6 @@
       updateHUD();
     }
 
-    // === Donation MVP tracking ===
     function recordDonation(username, amount) {
       if (!username) return;
       const clean = username.startsWith('@') ? username : `@${username}`;
@@ -982,7 +1028,6 @@
       const lowerText = cleanText.toLowerCase();
       const bonusDmg = Math.max(0, Math.floor(Number(amount) || 0));
 
-      // Registrar donación para MVP
       recordDonation(cleanUser, Number(amount) || 0);
 
       const blueName = (state.blue.name || '').toLowerCase().trim();
@@ -1053,7 +1098,6 @@
       koTitle.className = `font-arcade text-xl sm:text-2xl font-black mt-0.5 ${winnerSide==='blue'?'text-cyan-400':'text-rose-400'}`;
       koUser.textContent = `🏆 Golpe de gracia por ${finisherUser}`;
 
-      // MVP de donaciones de la jornada
       const mvp = getMVPDonor();
       if (mvp) {
         koMvp.textContent = `👑 MVP DONADOR: ${mvp.username} ($${mvp.total.toLocaleString()})`;
@@ -1065,11 +1109,9 @@
       koOverlay.classList.remove('hidden');
       state.inputLocked = false; state.superSeq = null; state.comboRush = null;
 
-      // Actualizar ronda actual
       state.currentRound = state.blue.wins + state.red.wins + 1;
       updateRoundDisplay();
 
-      // Verificar si alguien ya ganó las rondas totales
       if (state.blue.wins >= state.roundsTotal || state.red.wins >= state.roundsTotal) {
         state.matchWinner = state.blue.wins >= state.roundsTotal ? 'blue' : 'red';
         showMatchWinnerOverlay();
@@ -1507,12 +1549,20 @@
       if (state.screenShake > 0) { ctx.translate((Math.random()-0.5)*state.screenShake, (Math.random()-0.5)*state.screenShake); }
       ctx.clearRect(-20,-20,w+40,h+40);
 
+      // === FONDO: ahora con transformación independiente controlada por bgTransform ===
+      // Se dibuja centrado en el canvas, con zoom y offsets propios.
+      // Al cambiar el tamaño del canvas, la posición relativa se mantiene porque
+      // el centro es siempre w/2, h/2 y los offsets son absolutos.
       if (state.backgroundImage) {
         const img = state.backgroundImage;
         const iw = img.width, ih = img.height;
-        const scale = Math.max(w/iw, h/ih);
-        const dw = iw*scale, dh = ih*scale;
-        ctx.drawImage(img, (w-dw)/2, (h-dh)/2, dw, dh);
+        // Escala base para cubrir el canvas (cover) — pero con transformación del usuario encima
+        const baseScale = Math.max(w / iw, h / ih);
+        const finalScale = baseScale * state.bgTransform.zoom;
+        const dw = iw * finalScale, dh = ih * finalScale;
+        const dx = (w - dw) / 2 + state.bgTransform.offsetX;
+        const dy = (h - dh) / 2 + state.bgTransform.offsetY;
+        ctx.drawImage(img, dx, dy, dw, dh);
         ctx.fillStyle = 'rgba(5,7,13,0.35)'; ctx.fillRect(0,0,w,h);
       }
 
@@ -1570,7 +1620,7 @@
       } catch(e) {}
       buildIconRows();
       await loadManifests();
-      resizeCanvas(); updateMatchSettings(); updateThresholds(); updateHUD(); updateCameraUI();
+      resizeCanvas(); updateMatchSettings(); updateThresholds(); updateHUD(); updateCameraUI(); updateBgUI();
       updateRoundSettings();
       requestAnimationFrame(gameLoop);
     };
