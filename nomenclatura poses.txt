@@ -1,12 +1,12 @@
-assets/avatares/b-cris-idle.png
-assets/avatares/b-cris-attack.png
-assets/avatares/b-cris-attackMirror.png
-assets/avatares/b-cris-attackDown.png
-assets/avatares/b-cris-hurt.png
-assets/avatares/b-cris-win.png
-assets/avatares/b-cris-lose.png
+assets/avatares/a-cris-idle.png
+assets/avatares/a-cris-attack.png
+assets/avatares/a-cris-attackMirror.png
+assets/avatares/a-cris-attackDown.png
+assets/avatares/a-cris-hurt.png
+assets/avatares/a-cris-win.png
+assets/avatares/a-cris-lose.png
 
-si es el avatar rojo usa r_ en vez de b_
+
 
 
 para mapas es m-nombre del mapa
