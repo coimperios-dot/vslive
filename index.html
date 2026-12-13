@@ -128,6 +128,23 @@
     #canvas-container { cursor: grab; }
     #canvas-container:active { cursor: grabbing; }
 
+    /* ================= CORONAS DE COMENTARIOS SOBRE LOS AVATARES ================= */
+    @keyframes crownPopIn {
+      0% { transform: translate(-50%, 6px) scale(0.86); opacity: 0.25; }
+      65% { transform: translate(-50%, -2px) scale(1.04); opacity: 1; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .crown-pop {
+      animation: crownPopIn 0.28s cubic-bezier(.22, 1, .36, 1) forwards;
+    }
+    .crown-card {
+      position: absolute;
+      transform: translate(-50%, 0);
+      pointer-events: none;
+      transition: left 0.12s ease-out, top 0.12s ease-out;
+      will-change: left, top, transform;
+    }
+
     /* ================= EMOJIS DE CARGA DE COMBO ================= */
     .combo-emoji-slot {
       display: inline-flex;
@@ -360,8 +377,26 @@
           <!-- CAPA 0: FONDO DEL MAPA -->
           <canvas id="bg-canvas" class="absolute inset-0 w-full h-full block z-0 pointer-events-none"></canvas>
 
-          <!-- CAPA 1 (z-10): COMENTARIOS FLOTANTES DETRÁS DE LOS PLAYERS QUE SUBEN A SU CAJA -->
-          <div id="floating-comments-layer" class="absolute top-16 bottom-24 left-2.5 right-2.5 z-10 pointer-events-none overflow-hidden"></div>
+          <!-- CAPA 2.5 (z-25): CORONAS FIJAS DE COMENTARIO SOBRE CADA AVATAR -->
+          <div id="avatar-crowns-layer" class="absolute inset-0 pointer-events-none overflow-hidden" style="z-index: 25;">
+            <!-- CORONA AZUL -->
+            <div id="crown-blue" class="crown-card hidden max-w-[46%] min-w-[125px] rounded-xl bg-sky-950/92 border-2 border-cyan-400/90 px-2.5 py-1.5 shadow-[0_6px_22px_rgba(56,189,248,0.42)] backdrop-blur-[2px]">
+              <div class="flex items-center justify-between gap-1.5">
+                <span id="crown-blue-badge" class="text-[9px] font-black uppercase tracking-wider text-cyan-300 truncate">👑 @usuario</span>
+                <span id="crown-blue-pts" class="font-arcade text-[9px] font-black text-amber-300 shrink-0">+1</span>
+              </div>
+              <p id="crown-blue-msg" class="text-[11px] font-extrabold text-white leading-snug break-words mt-0.5"></p>
+            </div>
+
+            <!-- CORONA ROJA -->
+            <div id="crown-red" class="crown-card hidden max-w-[46%] min-w-[125px] rounded-xl bg-rose-950/92 border-2 border-rose-400/90 px-2.5 py-1.5 shadow-[0_6px_22px_rgba(251,113,133,0.42)] backdrop-blur-[2px]">
+              <div class="flex items-center justify-between gap-1.5">
+                <span id="crown-red-badge" class="text-[9px] font-black uppercase tracking-wider text-rose-300 truncate">👑 @usuario</span>
+                <span id="crown-red-pts" class="font-arcade text-[9px] font-black text-amber-300 shrink-0">+1</span>
+              </div>
+              <p id="crown-red-msg" class="text-[11px] font-extrabold text-white leading-snug break-words mt-0.5"></p>
+            </div>
+          </div>
 
           <!-- CAPA 2 (z-20): LUCHADORES Y EFECTOS (POR DELANTE DE LOS MENSAJES) -->
           <div id="canvas-container" class="flex items-center justify-center overflow-hidden z-20">
@@ -692,6 +727,18 @@
             </div>
           </div>
 
+          <!-- LÍMITE DE CARACTERES EN CORONAS (COMENTARIO VS DONACIÓN) -->
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/80">
+            <div>
+              <label class="block text-[10px] text-cyan-300 font-bold mb-1">💬 Máx. Letras Corona</label>
+              <input id="input-crown-max-comment" type="number" min="15" max="200" value="55" oninput="updateCrownLimits()" onchange="updateCrownLimits()" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-fuchsia-300 font-bold mb-1">💎 Máx. Letras Donación</label>
+              <input id="input-crown-max-donation" type="number" min="30" max="400" value="150" oninput="updateCrownLimits()" onchange="updateCrownLimits()" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-fuchsia-500/40 text-xs font-bold text-fuchsia-200 focus:outline-none focus:border-fuchsia-400" />
+            </div>
+          </div>
+
           <!-- FRASE SUPERIOR EDITABLE -->
           <div class="pt-1 border-t border-slate-800/80">
             <label class="block text-[10px] text-amber-300 font-bold mb-1">📣 Frase Superior ("Comenta para jugar")</label>
@@ -982,7 +1029,14 @@
         running: false,
         visible: true,
         intervalId: null
-      }
+      },
+      crownMaxCommentChars: 55,
+      crownMaxDonationChars: 150,
+      crowns: {
+        blue: { active: false, username: '', text: '', deltaText: '', isDonation: false, amount: 0 },
+        red: { active: false, username: '', text: '', deltaText: '', isDonation: false, amount: 0 }
+      },
+      isBooting: true
     };
 
     const bgCanvas = document.getElementById('bg-canvas');
@@ -1231,65 +1285,140 @@
       debouncedSave();
     }
 
-    /* ======================= COMENTARIOS PROTAGONISTAS DETRÁS DE LOS PLAYERS ======================= */
-    function spawnFloatingCommentBubble(username, text, side, deltaText, isWaitNotice = false) {
-      const layer = document.getElementById('floating-comments-layer');
-      if (!layer) return;
+    /* ======================= CORONAS DE COMENTARIO SOBRE LOS AVATARES ======================= */
+    function updateCrownLimits() {
+      const cInput = document.getElementById('input-crown-max-comment');
+      const dInput = document.getElementById('input-crown-max-donation');
+      state.crownMaxCommentChars = Math.max(15, Math.min(200, parseInt(cInput ? cInput.value : 55, 10) || 55));
+      state.crownMaxDonationChars = Math.max(30, Math.min(400, parseInt(dInput ? dInput.value : 150, 10) || 150));
+      debouncedSave();
+    }
 
-      const bubble = document.createElement('div');
+    function truncateCrownText(rawText, maxChars) {
+      const clean = (rawText || '').replace(/\s+/g, ' ').trim();
+      if (clean.length <= maxChars) return clean;
+      return clean.slice(0, Math.max(1, maxChars - 1)).trimEnd() + '…';
+    }
+
+    function setAvatarCrown(side, username, text, deltaText, options = {}) {
+      if (side !== 'blue' && side !== 'red') return;
+      if (options.isWaitNotice) return;
+
+      const currentCrown = state.crowns[side];
+      const incomingIsDonation = Boolean(options.isDonation);
+
+      // Si el equipo ya tiene una corona de DONACIÓN, un comentario normal NO puede tumbarla.
+      // Solo otra donación del mismo equipo puede reemplazar la corona de donación.
+      if (currentCrown && currentCrown.active && currentCrown.isDonation && !incomingIsDonation) {
+        return;
+      }
+
+      const maxChars = incomingIsDonation ? state.crownMaxDonationChars : state.crownMaxCommentChars;
+      const finalMsg = truncateCrownText(text || buildNaturalComment(side), maxChars);
+      const cleanUser = username.startsWith('@') ? username : `@${username}`;
+
+      state.crowns[side] = {
+        active: true,
+        username: cleanUser,
+        text: finalMsg,
+        deltaText: deltaText || '+1',
+        isDonation: incomingIsDonation,
+        amount: options.amount || 0
+      };
+
+      renderAvatarCrown(side, true);
+    }
+
+    function renderAvatarCrown(side, animate = false) {
+      const crown = state.crowns[side];
+      const el = document.getElementById(`crown-${side}`);
+      const badgeEl = document.getElementById(`crown-${side}-badge`);
+      const ptsEl = document.getElementById(`crown-${side}-pts`);
+      const msgEl = document.getElementById(`crown-${side}-msg`);
+      if (!el || !badgeEl || !ptsEl || !msgEl) return;
+
+      if (!crown || !crown.active) {
+        el.classList.add('hidden');
+        return;
+      }
+
       const isBlue = side === 'blue';
-      const cleanMsg = (text || '').trim().slice(0, 36);
+      el.classList.remove('hidden');
 
-      if (isWaitNotice) {
-        bubble.className = 'px-2.5 py-1 rounded-xl bg-slate-900/95 border border-amber-400/60 text-[11px] font-extrabold text-amber-200 shadow-lg max-w-[180px] truncate';
-        bubble.textContent = `${username}: ${deltaText}`;
+      if (crown.isDonation) {
+        el.className = 'crown-card max-w-[48%] min-w-[135px] rounded-xl bg-gradient-to-b from-purple-950/95 via-fuchsia-950/95 to-slate-950/95 border-2 border-amber-400 px-2.5 py-1.5 shadow-[0_0_24px_rgba(251,191,36,0.65)] backdrop-blur-[2px]';
+        badgeEl.className = 'text-[9px] font-black uppercase tracking-wider text-amber-300 truncate';
+        badgeEl.textContent = `💎👑 ${crown.username}`;
+        ptsEl.className = 'font-arcade text-[10px] font-black text-amber-200 shrink-0';
+        ptsEl.textContent = crown.deltaText;
+        msgEl.className = 'text-[11px] font-extrabold text-amber-50 leading-snug break-words mt-0.5';
       } else {
-        bubble.className = isBlue
-          ? 'px-2.5 py-1 rounded-xl bg-sky-950/95 border-2 border-cyan-400/85 text-[11px] font-extrabold text-cyan-50 shadow-[0_6px_18px_rgba(56,189,248,0.3)] max-w-[180px]'
-          : 'px-2.5 py-1 rounded-xl bg-rose-950/95 border-2 border-rose-400/85 text-[11px] font-extrabold text-rose-50 shadow-[0_6px_18px_rgba(251,113,133,0.3)] max-w-[180px]';
-        bubble.innerHTML = `
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="font-black truncate ${isBlue ? 'text-cyan-300' : 'text-rose-300'}">${username}</span>
-            <span class="font-arcade text-[10px] font-black text-amber-300 shrink-0">${deltaText}</span>
-          </div>
-          <div class="text-[10px] font-bold text-white leading-snug break-words mt-0.5">${cleanMsg || '+1'}</div>
-        `;
+        el.className = isBlue
+          ? 'crown-card max-w-[45%] min-w-[122px] rounded-xl bg-sky-950/92 border-2 border-cyan-400/90 px-2.5 py-1.5 shadow-[0_6px_22px_rgba(56,189,248,0.42)] backdrop-blur-[2px]'
+          : 'crown-card max-w-[45%] min-w-[122px] rounded-xl bg-rose-950/92 border-2 border-rose-400/90 px-2.5 py-1.5 shadow-[0_6px_22px_rgba(251,113,133,0.42)] backdrop-blur-[2px]';
+        badgeEl.className = `text-[9px] font-black uppercase tracking-wider truncate ${isBlue ? 'text-cyan-300' : 'text-rose-300'}`;
+        badgeEl.textContent = `👑 ${crown.username}`;
+        ptsEl.className = 'font-arcade text-[9px] font-black text-amber-300 shrink-0';
+        ptsEl.textContent = crown.deltaText;
+        msgEl.className = 'text-[11px] font-extrabold text-white leading-snug break-words mt-0.5';
       }
 
-      const alignClass = isBlue ? 'self-start ml-1' : 'self-end mr-1';
-      bubble.style.display = 'flex';
-      bubble.style.flexDirection = 'column';
-      bubble.classList.add(...alignClass.split(' '));
+      msgEl.textContent = crown.text;
 
-      const layerH = Math.max(180, layer.clientHeight);
-      const startY = Math.max(24, layerH - 38);
-      const targetY = -12;
-
-      bubble.style.transition = `transform ${FLOATING_MSG_DURATION_MS}ms linear, opacity ${FLOATING_MSG_DURATION_MS}ms ease-in`;
-      bubble.style.transform = `translateY(${startY}px) scale(1)`;
-      bubble.style.opacity = '1';
-
-      const row = document.createElement('div');
-      row.className = 'w-full flex flex-col';
-      row.appendChild(bubble);
-
-      layer.appendChild(row);
-      while (layer.children.length > 9) {
-        layer.removeChild(layer.firstChild);
+      if (animate) {
+        el.classList.remove('crown-pop');
+        void el.offsetWidth;
+        el.classList.add('crown-pop');
       }
 
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          bubble.style.transform = `translateY(${targetY}px) scale(0.84)`;
-          bubble.style.opacity = '0';
-        });
+      updateCrownPositions();
+    }
+
+    function clearAvatarCrowns() {
+      state.crowns.blue = { active: false, username: '', text: '', deltaText: '', isDonation: false, amount: 0 };
+      state.crowns.red = { active: false, username: '', text: '', deltaText: '', isDonation: false, amount: 0 };
+      renderAvatarCrown('blue', false);
+      renderAvatarCrown('red', false);
+    }
+
+    function updateCrownPositions() {
+      const w = canvasContainer.clientWidth;
+      const h = canvasContainer.clientHeight;
+      if (!w || !h) return;
+
+      const sep = state.fighterDistance;
+      const basePositions = {
+        blue: { x: w * (0.5 - sep / 2), y: h * 0.66 - 56 },
+        red: { x: w * (0.5 + sep / 2), y: h * 0.66 - 56 }
+      };
+
+      ['blue', 'red'].forEach(side => {
+        const crown = state.crowns[side];
+        const el = document.getElementById(`crown-${side}`);
+        if (!el || !crown || !crown.active) return;
+
+        // Proyectar la cabeza del avatar aplicando la cámara (zoom + offsets)
+        const rawX = basePositions[side].x;
+        const headWorldY = basePositions[side].y - 76;
+
+        const screenX = (rawX - w / 2) * state.camera.zoom + w / 2 + state.camera.offsetX;
+        const screenY = (headWorldY - h / 2) * state.camera.zoom + h / 2 + state.camera.offsetY;
+
+        const crownH = el.offsetHeight || 48;
+        const crownW = el.offsetWidth || 140;
+
+        // Mantener dentro de los márgenes visibles del lienzo sin tapar el HUD superior
+        const minX = crownW / 2 + 8;
+        const maxX = w - crownW / 2 - 8;
+        const clampedX = Math.max(minX, Math.min(maxX, screenX));
+
+        const minY = 148;
+        const maxY = h - crownH - 78;
+        const clampedY = Math.max(minY, Math.min(maxY, screenY - crownH - 10));
+
+        el.style.left = `${Math.round(clampedX)}px`;
+        el.style.top = `${Math.round(clampedY)}px`;
       });
-
-      setTimeout(() => {
-        if (row.parentNode === layer) {
-          layer.removeChild(row);
-        }
-      }, FLOATING_MSG_DURATION_MS + 120);
     }
 
     /* ======================= CUENTA REGRESIVA Y MUERTE SÚBITA ======================= */
@@ -1510,8 +1639,9 @@
     /* ======================= PREFERENCIAS ======================= */
     let saveTimer = null;
     function debouncedSave() {
+      if (state.isBooting) return;
       if (saveTimer) clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => savePrefs(false), 300);
+      saveTimer = setTimeout(() => savePrefs(false), 250);
     }
 
     function collectPrefs() {
@@ -1531,6 +1661,8 @@
         goalPoints: state.goalPoints,
         userCooldownSec: state.userCooldownSec,
         tiebreakerGoal: state.tiebreakerGoal,
+        crownMaxCommentChars: state.crownMaxCommentChars,
+        crownMaxDonationChars: state.crownMaxDonationChars,
         blueName: state.blue.name,
         redName: state.red.name,
         roundsTotal: state.roundsTotal,
@@ -1555,11 +1687,12 @@
     }
 
     function savePrefs(notify) {
+      if (state.isBooting) return;
       try {
         const prefs = collectPrefs();
         localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
         if (notify) {
-          const btn = event && event.target;
+          const btn = typeof event !== 'undefined' && event && event.target;
           if (btn) {
             const orig = btn.textContent;
             btn.textContent = '✅ Guardado';
@@ -1573,12 +1706,25 @@
       try {
         const raw = localStorage.getItem(PREFS_KEY);
         if (!raw) { alert('No hay preferencias guardadas todavía.'); return; }
-        localStorage.removeItem(PREFS_KEY);
-        applyPrefs(JSON.parse(raw));
-        savePrefs(false);
-        alert('Preferencias restauradas y guardadas.');
-      } catch(e) { console.warn(e); }
+        const parsed = JSON.parse(raw);
+        state.isBooting = true;
+        applyPrefs(parsed);
+        syncDelayedManifestSelections(parsed);
+        state.isBooting = false;
+        alert('Preferencias restauradas desde el guardado.');
+      } catch(e) {
+        state.isBooting = false;
+        console.warn(e);
+      }
     }
+
+    window.addEventListener('beforeunload', () => {
+      try {
+        if (state.isBooting) return;
+        if (saveTimer) clearTimeout(saveTimer);
+        localStorage.setItem(PREFS_KEY, JSON.stringify(collectPrefs()));
+      } catch(e) {}
+    });
 
     function applyPrefs(p) {
       if (!p) return;
@@ -1589,6 +1735,16 @@
       if (typeof p.goalPoints === 'number') { state.goalPoints = p.goalPoints; document.getElementById('input-goal-pts').value = p.goalPoints; }
       if (typeof p.userCooldownSec === 'number') { state.userCooldownSec = p.userCooldownSec; document.getElementById('input-user-cd').value = p.userCooldownSec; }
       if (typeof p.tiebreakerGoal === 'number') { state.tiebreakerGoal = p.tiebreakerGoal; document.getElementById('input-tiebreaker-goal').value = p.tiebreakerGoal; }
+      if (typeof p.crownMaxCommentChars === 'number') {
+        state.crownMaxCommentChars = Math.max(15, Math.min(200, p.crownMaxCommentChars));
+        const cc = document.getElementById('input-crown-max-comment');
+        if (cc) cc.value = state.crownMaxCommentChars;
+      }
+      if (typeof p.crownMaxDonationChars === 'number') {
+        state.crownMaxDonationChars = Math.max(30, Math.min(400, p.crownMaxDonationChars));
+        const cd = document.getElementById('input-crown-max-donation');
+        if (cd) cd.value = state.crownMaxDonationChars;
+      }
       if (p.hitPts) document.getElementById('input-hit-pts').value = p.hitPts;
       if (p.comboPts) document.getElementById('input-combo-pts').value = p.comboPts;
       if (typeof p.comboRequiredHits === 'number') {
@@ -1902,6 +2058,7 @@
       canvas.width = pw;
       canvas.height = ph;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateCrownPositions();
     }
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
@@ -1920,10 +2077,12 @@
       const ys = document.getElementById('cam-y-slider'); if(ys){ys.value=state.camera.offsetY; document.getElementById('cam-y-label').textContent=Math.round(state.camera.offsetY)+'px';}
       const xs = document.getElementById('cam-x-slider'); if(xs){xs.value=state.camera.offsetX; document.getElementById('cam-x-label').textContent=Math.round(state.camera.offsetX)+'px';}
       const ds = document.getElementById('cam-dist-slider'); if(ds){ds.value=state.fighterDistance; document.getElementById('cam-dist-label').textContent=state.fighterDistance.toFixed(2);}
+      updateCrownPositions();
     }
     function setFighterDistance(val) {
       state.fighterDistance = parseFloat(val);
       document.getElementById('cam-dist-label').textContent = state.fighterDistance.toFixed(2);
+      updateCrownPositions();
       debouncedSave();
     }
 
@@ -2250,7 +2409,12 @@
         addImpactGlow(impactX, impactY, color, options.isSuper ? 115 : 65, 0.28);
       }
 
-      spawnFloatingCommentBubble(username, rawComment || buildNaturalComment(side), side, `+${pts}`, false);
+      if (!options.skipCrown) {
+        setAvatarCrown(side, username, rawComment || buildNaturalComment(side), `+${pts}`, {
+          isDonation: Boolean(options.isDonation || options.isSuper),
+          amount: options.donationAmount || 0
+        });
+      }
       appendChatLog(username, rawComment || buildNaturalComment(side), side, Boolean(options.isCombo || options.isSuper));
       updateHUD();
 
@@ -2361,9 +2525,17 @@
       ];
     }
 
-    function executeSuperCombo(side, username, rawComment) {
+    function executeSuperCombo(side, username, rawComment, donationMeta = {}) {
       if (state.isKO || state.superSeq) return;
       const superPts = Math.max(1, parseInt(document.getElementById('input-super-pts').value, 10) || 30);
+
+      // Si es donación, actualizar inmediatamente la corona del equipo con prioridad y límite ampliado
+      if (donationMeta.isDonation) {
+        setAvatarCrown(side, username, rawComment, `+${superPts}`, {
+          isDonation: true,
+          amount: donationMeta.amount || 0
+        });
+      }
 
       state.inputLocked = true;
       state.lastHitter = username;
@@ -2375,6 +2547,8 @@
         username,
         rawComment,
         superPts,
+        isDonation: Boolean(donationMeta.isDonation),
+        donationAmount: donationMeta.amount || 0,
         phases: buildSuperPhases(),
         phaseIndex: -1,
         sablazoIndex: 0,
@@ -2405,11 +2579,19 @@
         const user = seq.username;
         const msg = seq.rawComment;
         const pts = seq.superPts;
+        const wasDonation = seq.isDonation;
+        const donAmt = seq.donationAmount;
         state.inputLocked = false;
         state.superSeq = null;
         state.blue.animState = 'idle';
         state.red.animState = 'idle';
-        addPointsToSide(s, pts, user, msg, { isSuper: true, countsForTiebreaker: false });
+        addPointsToSide(s, pts, user, msg, {
+          isSuper: true,
+          isDonation: wasDonation,
+          donationAmount: donAmt,
+          skipCrown: wasDonation,
+          countsForTiebreaker: false
+        });
         return;
       }
 
@@ -2508,8 +2690,21 @@
       else targetSide = state.blue.points <= state.red.points ? 'blue' : 'red';
 
       const donationTag = donationInfo ? ` [${donationInfo}]` : '';
+      const fullDonationMsg = `${cleanText || state[targetSide].name}${donationTag}`;
       if (!state.inputLocked) {
-        executeSuperCombo(targetSide, cleanUser, `💎 ${cleanText || state[targetSide].name}${donationTag}`);
+        executeSuperCombo(targetSide, cleanUser, fullDonationMsg, { isDonation: true, amount });
+      } else {
+        // Aunque haya una animación en curso, la corona de donación y los puntos se registran igual
+        const superPts = Math.max(1, parseInt(document.getElementById('input-super-pts').value, 10) || 30);
+        setAvatarCrown(targetSide, cleanUser, fullDonationMsg, `+${superPts}`, { isDonation: true, amount });
+        addPointsToSide(targetSide, superPts, cleanUser, fullDonationMsg, {
+          isSuper: true,
+          isDonation: true,
+          donationAmount: amount,
+          skipCrown: true,
+          skipAnim: true,
+          countsForTiebreaker: false
+        });
       }
     }
 
@@ -2618,6 +2813,7 @@
       state.comboRush = null;
       state.inputLocked = false;
       document.getElementById('ko-overlay').classList.add('hidden');
+      clearAvatarCrowns();
       updateTiebreakerUI();
       renderComboEmojiSlots();
       resetCountdown();
@@ -2678,8 +2874,6 @@
       const elapsed = now - last;
 
       if (elapsed < cdMs) {
-        const waitLeft = Math.max(1, Math.ceil((cdMs - elapsed) / 1000));
-        spawnFloatingCommentBubble(cleanUser, message, targetSide, `⏳ ${waitLeft}s`, true);
         return;
       }
 
@@ -2799,7 +2993,7 @@
       const u = getRandomSocialUser();
       const amount = [2, 5, 10][Math.floor(Math.random() * 3)];
       recordDonation(u, amount);
-      executeSuperCombo(side, u, `💎 ¡Vamos ${state[side].name}! [$${amount}]`);
+      executeSuperCombo(side, u, `¡Vamos ${state[side].name} con todo hasta ganar! [$${amount}]`, { isDonation: true, amount });
     }
 
     function handleManualChatSubmit(e) {
@@ -3262,6 +3456,51 @@
       requestAnimationFrame(gameLoop);
     }
 
+    function ensureSelectOption(selectEl, value) {
+      if (!selectEl || !value) return;
+      const exists = Array.from(selectEl.options).some(opt => opt.value === value);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = value;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = value;
+    }
+
+    function syncDelayedManifestSelections(p) {
+      if (!p) return;
+      const avB = p.avatarBlue !== undefined ? p.avatarBlue : state._pendingAvatarBlue;
+      const avR = p.avatarRed !== undefined ? p.avatarRed : state._pendingAvatarRed;
+      const domMap = p.dominantMapName !== undefined ? p.dominantMapName : (p.backgroundName !== undefined ? p.backgroundName : state._pendingDominantMap);
+
+      if (avB !== undefined) {
+        const selB = document.getElementById('select-avatar-blue');
+        if (avB) ensureSelectOption(selB, avB);
+        else if (selB) selB.value = '';
+        onAvatarSelect('blue', avB || '');
+      }
+      if (avR !== undefined) {
+        const selR = document.getElementById('select-avatar-red');
+        if (avR) ensureSelectOption(selR, avR);
+        else if (selR) selR.value = '';
+        onAvatarSelect('red', avR || '');
+      }
+      if (domMap !== undefined) {
+        const selBg = document.getElementById('select-bg');
+        if (domMap) ensureSelectOption(selBg, domMap);
+        else if (selBg) selBg.value = '';
+        state.dominantMapName = domMap || '';
+        setupBgRotationLoop(true);
+      }
+      if (p.musicTrack) {
+        state.musicTrack = p.musicTrack;
+        const selM = document.getElementById('select-music-track');
+        ensureSelectOption(selM, p.musicTrack);
+        updateMusicTrackUI();
+      }
+    }
+
     /* ======================= INIT ======================= */
     async function init() {
       applyLayoutMode();
@@ -3276,31 +3515,24 @@
       updateTopCtaText();
       renderFooterBanner();
 
+      let savedPrefs = null;
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) {
+          savedPrefs = JSON.parse(raw);
+          applyPrefs(savedPrefs);
+        }
+      } catch(e) { console.warn('Error leyendo prefs iniciales', e); }
+
       await loadManifests();
       await loadMusicManifest();
 
-      try {
-        const raw = localStorage.getItem(PREFS_KEY);
-        if (raw) applyPrefs(JSON.parse(raw));
-      } catch(e) {}
-
-      if (state._pendingAvatarBlue !== undefined) {
-        const sel = document.getElementById('select-avatar-blue');
-        if (sel) sel.value = state._pendingAvatarBlue;
-        if (state._pendingAvatarBlue) onAvatarSelect('blue', state._pendingAvatarBlue);
-      }
-      if (state._pendingAvatarRed !== undefined) {
-        const sel = document.getElementById('select-avatar-red');
-        if (sel) sel.value = state._pendingAvatarRed;
-        if (state._pendingAvatarRed) onAvatarSelect('red', state._pendingAvatarRed);
-      }
-      if (state._pendingDominantMap !== undefined) {
-        const sel = document.getElementById('select-bg');
-        if (sel) sel.value = state._pendingDominantMap;
-        state.dominantMapName = state._pendingDominantMap || '';
+      if (savedPrefs) {
+        syncDelayedManifestSelections(savedPrefs);
       }
 
       setupBgRotationLoop(true);
+      state.isBooting = false;
 
       setupSSNAutoReconnectLoop();
       const savedSessionId = document.getElementById('ssn-session-id').value.trim();
