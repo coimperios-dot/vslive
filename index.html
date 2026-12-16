@@ -1221,8 +1221,8 @@
       }
 
       const typesByEvent = {
-        super: ['combo', 'super'],
-        donacion: ['combo', 'donacion', 'victoria'],
+        super: ['donacion'],
+        donacion: ['donacion'],
         victoria: ['victoria']
       };
       const types = typesByEvent[eventType] || [eventType];
@@ -1359,7 +1359,7 @@
       characterGolpeCursor[side] = 0;
       probeGolpeVariant(side, slugs, 0, 0);
 
-      ['super', 'donacion', 'victoria'].forEach(ev => {
+      ['donacion', 'victoria'].forEach(ev => {
         const urls = getFighterSoundCandidates(side, ev);
         urls.forEach(url => {
           if (characterMissingUrls.has(url) || characterAudioCache.has(url)) return;
@@ -2717,7 +2717,7 @@
       };
 
       playSound('superStart');
-      playCharacterVoice(side, 'super');
+      playCharacterVoice(side, 'donacion');
       state.superFlashAlpha = 0.14;
       state.superFlashColor = '#7e22ce';
       state.screenShake = 9;
