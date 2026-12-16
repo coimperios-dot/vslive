@@ -173,22 +173,6 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.82), 0 0 12px rgba(251, 113, 133, 0.32);
     }
 
-    /* ================= CAJA DE RANKING Y COMBO POR EQUIPO ================= */
-    .team-combo-box {
-      background: rgba(2, 6, 23, 0.84);
-      backdrop-filter: blur(4px);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .team-combo-ranking {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 3px 5px;
-      max-height: 36px;
-      overflow-y: auto;
-    }
-    .team-combo-ranking::-webkit-scrollbar { width: 3px; height: 3px; }
-    .team-combo-ranking::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
 
     /* ================= DIVISOR ARRASTRABLE (MODO VERTICAL) ================= */
     #vertical-resizer {
@@ -504,31 +488,6 @@
           <!-- FOOTER: 1) COMENTA CRIS / COMENTA MESSI (MÁS GRANDES), 2) CARTEL OPCIONAL (OFF POR DEFECTO), 3) MARCADOR -->
           <div class="absolute bottom-0 inset-x-0 z-30 pointer-events-none flex flex-col items-center justify-end bg-gradient-to-t from-slate-950/95 via-slate-950/85 to-transparent pt-3 pb-1.5 px-2.5 gap-1.5">
 
-            <!-- CAJAS DE COMBO Y RANKING POR EQUIPO (PARTE DE ABAJO) -->
-            <div class="w-full max-w-[98%] grid grid-cols-2 gap-2 pointer-events-auto">
-              <!-- CAJA COMBO + RANKING AZUL -->
-              <div class="team-combo-box rounded-xl border border-cyan-400/80 px-2 py-1.5 shadow-lg flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-1 border-b border-cyan-500/30 pb-0.5 mb-1">
-                  <span id="combo-counter-blue" class="font-arcade text-[10px] sm:text-[11px] font-black text-cyan-300">Combo 0/7</span>
-                  <span id="combo-reward-blue" class="font-arcade text-[10px] font-black text-amber-300">+12</span>
-                </div>
-                <div id="combo-ranking-blue" class="team-combo-ranking text-[10px] leading-tight">
-                  <span class="text-slate-400 italic text-[9px]">Esperando mensajes...</span>
-                </div>
-              </div>
-
-              <!-- CAJA COMBO + RANKING ROJO -->
-              <div class="team-combo-box rounded-xl border border-rose-400/80 px-2 py-1.5 shadow-lg flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-1 border-b border-rose-500/30 pb-0.5 mb-1">
-                  <span id="combo-counter-red" class="font-arcade text-[10px] sm:text-[11px] font-black text-rose-300">Combo 0/7</span>
-                  <span id="combo-reward-red" class="font-arcade text-[10px] font-black text-amber-300">+12</span>
-                </div>
-                <div id="combo-ranking-red" class="team-combo-ranking text-[10px] leading-tight">
-                  <span class="text-slate-400 italic text-[9px]">Esperando mensajes...</span>
-                </div>
-              </div>
-            </div>
-
             <!-- CARTEL OPCIONAL PERSONALIZABLE (POR DEFECTO OFF / OCULTO) -->
             <div id="optional-footer-banner" class="hidden w-full max-w-[96%] px-2.5 py-1 rounded-xl bg-slate-950/90 border border-amber-400/70 shadow flex items-center justify-center">
               <p id="goal-banner-title" class="font-arcade text-xs sm:text-sm font-black tracking-wide text-white text-center uppercase leading-tight">
@@ -559,8 +518,7 @@
         <div id="optional-chat-box" class="arena-side hidden">
           <div class="bg-slate-900/95 border border-slate-700/90 rounded-xl px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-2 text-[10px] font-extrabold">
             <span class="text-cyan-300">💬 +1 cada 30s</span>
-            <span id="chat-header-combo-rule" class="text-amber-300">⚡ 7 golpes = +12</span>
-            <span class="text-fuchsia-300">💎 Dona = +30</span>
+            <span class="text-fuchsia-300">💎 Dona (Combo) = +30</span>
           </div>
 
           <div id="chat-feed" class="chat-scroll bg-slate-950/85 border border-slate-800/90 rounded-xl p-2 space-y-1 text-xs">
@@ -581,7 +539,7 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3 flex-wrap gap-2">
         <div>
           <h1 class="font-arcade text-sm sm:text-base font-black text-white">PANEL DE CONTROL</h1>
-          <p class="text-[11px] text-slate-400">Meta: <strong id="panel-goal-summary" class="text-cyan-300">1000</strong> • 1 persona = +1 cada <strong id="user-cd-display" class="text-amber-300">30s</strong> • <strong id="panel-combo-hits-summary" class="text-amber-300">7 golpes</strong> = <strong id="panel-combo-pts-summary" class="text-amber-300">+12</strong> • Dona = <strong class="text-fuchsia-300">+30</strong></p>
+          <p class="text-[11px] text-slate-400">Meta: <strong id="panel-goal-summary" class="text-cyan-300">1000</strong> • 1 persona = +1 cada <strong id="user-cd-display" class="text-amber-300">30s</strong> • Dona (Combo) = <strong class="text-fuchsia-300">+30</strong></p>
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -615,7 +573,7 @@
       <div class="grid-controls">
         <!-- 1. Disparadores Manuales -->
         <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">1. Disparadores (Q,W,E / O,P,U)</p>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">1. Disparadores (Q,E / O,U)</p>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="triggerManualAction('blue', 'hit')" class="p-2 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-95 text-slate-950 font-black text-xs shadow transition flex flex-col items-center">
               <span>🔵 +1 BLUE</span><span class="text-[9px] opacity-80">[Q]</span>
@@ -623,21 +581,15 @@
             <button onclick="triggerManualAction('red', 'hit')" class="p-2 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 active:scale-95 text-white font-black text-xs shadow transition flex flex-col items-center">
               <span>🔴 +1 RED</span><span class="text-[9px] opacity-85">[O]</span>
             </button>
-            <button onclick="triggerManualAction('blue', 'combo')" class="p-2 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 hover:brightness-110 active:scale-95 text-slate-950 font-black text-xs shadow transition flex flex-col items-center">
-              <span>⚡ +12 COMBO BLUE</span><span class="text-[9px] opacity-85">[W]</span>
-            </button>
-            <button onclick="triggerManualAction('red', 'combo')" class="p-2 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 hover:brightness-110 active:scale-95 text-slate-950 font-black text-xs shadow transition flex flex-col items-center">
-              <span>🔥 +12 COMBO RED</span><span class="text-[9px] opacity-85">[P]</span>
-            </button>
             <button onclick="triggerManualSuperDonation('blue')" class="super-btn p-2 rounded-xl text-white font-black text-xs shadow transition flex flex-col items-center border border-purple-400/70">
-              <span>💎 +30 SUPER BLUE</span><span class="text-[9px] opacity-90">[E]</span>
+              <span>💎 +30 COMBO DONA BLUE</span><span class="text-[9px] opacity-90">[E]</span>
             </button>
             <button onclick="triggerManualSuperDonation('red')" class="super-btn p-2 rounded-xl text-white font-black text-xs shadow transition flex flex-col items-center border border-rose-400/70">
-              <span>💎 +30 SUPER RED</span><span class="text-[9px] opacity-90">[U]</span>
+              <span>💎 +30 COMBO DONA RED</span><span class="text-[9px] opacity-90">[U]</span>
             </button>
           </div>
           <p class="text-[10px] text-slate-400 pt-1">
-            💡 <strong class="text-amber-300">Combo por Mensajes del Chat:</strong> cada mensaje de equipo suma al contador del combo y al ranking del equipo; al llegar al límite, se lanza el combo automáticamente.
+            💡 <strong class="text-cyan-300">Golpes Normales:</strong> alterna automáticamente todos los audios de golpe (<code>golpe1</code>, <code>golpe2</code>, <code>golpe3</code>...). El <strong class="text-fuchsia-300">Combo</strong> es exclusivo de las donaciones.
           </p>
         </div>
 
@@ -724,26 +676,18 @@
         <!-- 4. Configuración de Puntos, Golpes de Combo, Rondas, Cartel Opcional y Frase Superior -->
         <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2.5">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3. Configuración</p>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[10px] text-cyan-300 font-bold mb-1">Comentario</label>
+              <label class="block text-[10px] text-cyan-300 font-bold mb-1">Comentario (Golpe)</label>
               <input id="input-hit-pts" type="number" min="1" max="500" value="1" oninput="debouncedSave()" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-cyan-400" />
             </div>
             <div>
-              <label class="block text-[10px] text-amber-300 font-bold mb-1">Pts Combo</label>
-              <input id="input-combo-pts" type="number" min="1" max="1000" value="12" oninput="updateComboSettings()" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-fuchsia-300 font-bold mb-1">Súper (Dona)</label>
+              <label class="block text-[10px] text-fuchsia-300 font-bold mb-1">Donación (Combo)</label>
               <input id="input-super-pts" type="number" min="1" max="9999" value="30" oninput="debouncedSave()" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-fuchsia-400" />
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="block text-[10px] text-amber-300 font-bold mb-1">Golpes Combo</label>
-              <input id="input-combo-hits" type="number" min="2" max="15" value="7" oninput="updateComboSettings()" onchange="updateComboSettings()" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-amber-500/40 text-xs font-black text-amber-300 focus:outline-none focus:border-amber-400" />
-            </div>
+          <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[10px] text-slate-300 font-bold mb-1">Meta de Puntos</label>
               <input id="input-goal-pts" type="number" min="10" max="100000" step="10" value="1000" onchange="applyGoalChange()" oninput="applyGoalChange()" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-amber-300 focus:outline-none" />
@@ -983,7 +927,6 @@
   <script>
     const SPRITE_W = 130, SPRITE_H = 145;
     const HIT_FRAME_MS = 280;
-    const COMBO_FRAME_MS = 280;
     const SUPER_TELEPORT_MS = 150;
     const SUPER_SABLAZO_MS = 110;
     const SUPER_PHASE_GAP_MS = 280;
@@ -1026,7 +969,6 @@
     const state = {
       goalPoints: 1000,
       userCooldownSec: 30,
-      comboRequiredHits: 7,
       tiebreakerGoal: 10,
       tiebreaker: {
         active: false,
@@ -1034,12 +976,12 @@
         red: 0
       },
       blue: {
-        name:'CRIS', points:0, comboHits:0, comboUsers: new Map(),
+        name:'CRIS', points:0,
         wins:0, animState:'idle', animTimer:0, avatarName:'',
         sprites:{ idle:null, attack:null, attackMirror:null, attackDown:null, hurt:null, win:null, lose:null }
       },
       red: {
-        name:'MESSI', points:0, comboHits:0, comboUsers: new Map(),
+        name:'MESSI', points:0,
         wins:0, animState:'idle', animTimer:0, avatarName:'',
         sprites:{ idle:null, attack:null, attackMirror:null, attackDown:null, hurt:null, win:null, lose:null }
       },
@@ -1055,7 +997,7 @@
       },
       particles:[], floatingTexts:[],
       superFlashAlpha:0, superFlashColor:'#7e22ce', superRings:[],
-      comboRush:null, superSeq:null, inputLocked:false,
+      superSeq:null, inputLocked:false,
       impactGlows:[],
       camera: { zoom: 1.0, offsetX: 0, offsetY: 0, isDragging: false, dragStartX: 0, dragStartY: 0, startOffsetX: 0, startOffsetY: 0 },
       bgTransform: { zoom: 1.0, offsetX: 0, offsetY: 0 },
@@ -1231,9 +1173,13 @@
       debouncedSave();
     }
 
-    /* ======================= VOCES POR PERSONAJE ======================= */
+    /* ======================= VOCES POR PERSONAJE Y MÚLTIPLES GOLPES (golpe1, golpe2, golpe3...) ======================= */
     const characterAudioCache = new Map();
     const characterMissingUrls = new Set();
+    const characterLoadedUrls = new Set();
+    const characterGolpePlaylists = { blue: [], red: [] };
+    const characterGolpeCursor = { blue: 0, red: 0 };
+    const MAX_GOLPE_VARIANTS = 25;
 
     function slugifyFighter(value) {
       return (value || '')
@@ -1246,19 +1192,37 @@
         .replace(/^-+|-+$/g, '');
     }
 
-    function getFighterSoundCandidates(side, eventType) {
+    function getFighterSlugs(side) {
       const f = state[side] || {};
-      const slugs = Array.from(new Set([
+      return Array.from(new Set([
         slugifyFighter(f.avatarName),
         slugifyFighter(f.name),
         side
       ].filter(Boolean)));
+    }
+
+    function getFighterSoundCandidates(side, eventType) {
+      const slugs = getFighterSlugs(side);
+
+      if (eventType === 'golpe') {
+        const urls = [];
+        const golpeTags = ['golpe'];
+        for (let i = 1; i <= MAX_GOLPE_VARIANTS; i++) {
+          golpeTags.push(`golpe${i}`, `golpe-${i}`, `golpe_${i}`);
+        }
+        slugs.forEach(slug => {
+          golpeTags.forEach(tag => {
+            CHARACTER_SOUND_EXTS.forEach(ext => {
+              urls.push(`${CHARACTER_SOUND_BASE}/${slug}-${tag}.${ext}`);
+            });
+          });
+        });
+        return urls;
+      }
 
       const typesByEvent = {
-        golpe: ['golpe'],
-        combo: ['combo'],
-        super: ['super'],
-        donacion: ['donacion', 'victoria'],
+        super: ['combo', 'super'],
+        donacion: ['combo', 'donacion', 'victoria'],
         victoria: ['victoria']
       };
       const types = typesByEvent[eventType] || [eventType];
@@ -1275,13 +1239,135 @@
       return urls;
     }
 
+    function rebuildGolpePlaylist(side) {
+      const slugs = getFighterSlugs(side);
+      const validUrls = [];
+
+      // Ordena primero los archivos que contengan la palabra "golpe" (golpe, golpe1, golpe2, golpe3...)
+      const golpeTags = ['golpe'];
+      for (let i = 1; i <= MAX_GOLPE_VARIANTS; i++) {
+        golpeTags.push(`golpe${i}`, `golpe-${i}`, `golpe_${i}`);
+      }
+
+      slugs.forEach(slug => {
+        golpeTags.forEach(tag => {
+          CHARACTER_SOUND_EXTS.forEach(ext => {
+            const candidate = `${CHARACTER_SOUND_BASE}/${slug}-${tag}.${ext}`;
+            if (characterLoadedUrls.has(candidate) && !validUrls.includes(candidate)) {
+              validUrls.push(candidate);
+            }
+          });
+        });
+      });
+
+      // También busca en manifest de música si hay pistas con la palabra "golpe"
+      if (Array.isArray(state.musicManifest)) {
+        state.musicManifest.forEach(track => {
+          const lower = String(track || '').toLowerCase();
+          if (lower.includes('golpe')) {
+            const url = `sonidos/${track}.mp3`;
+            if (!characterMissingUrls.has(url) && !validUrls.includes(url)) {
+              validUrls.push(url);
+            }
+          }
+        });
+      }
+
+      characterGolpePlaylists[side] = validUrls;
+      if (characterGolpeCursor[side] >= validUrls.length) {
+        characterGolpeCursor[side] = 0;
+      }
+    }
+
+    function probeGolpeVariant(side, slugs, slugIdx, numIndex) {
+      if (slugIdx >= slugs.length) return;
+      if (numIndex > MAX_GOLPE_VARIANTS) {
+        probeGolpeVariant(side, slugs, slugIdx + 1, 0);
+        return;
+      }
+
+      const slug = slugs[slugIdx];
+      const tags = numIndex === 0
+        ? ['golpe']
+        : [`golpe${numIndex}`, `golpe-${numIndex}`, `golpe_${numIndex}`];
+
+      const batchUrls = [];
+      tags.forEach(tag => {
+        CHARACTER_SOUND_EXTS.forEach(ext => {
+          batchUrls.push(`${CHARACTER_SOUND_BASE}/${slug}-${tag}.${ext}`);
+        });
+      });
+
+      let foundAnyInBatch = false;
+      let pending = batchUrls.length;
+
+      const onBatchDone = () => {
+        rebuildGolpePlaylist(side);
+        // Si numIndex === 0 (golpe base sin número) no existe, igual probamos golpe1, golpe2, golpe3...
+        // Si numIndex >= 1 y no se encontró ningún archivo para ese número, pasamos al siguiente slug
+        if (numIndex === 0 || foundAnyInBatch) {
+          probeGolpeVariant(side, slugs, slugIdx, numIndex + 1);
+        } else {
+          probeGolpeVariant(side, slugs, slugIdx + 1, 0);
+        }
+      };
+
+      batchUrls.forEach(url => {
+        if (characterLoadedUrls.has(url)) {
+          foundAnyInBatch = true;
+          pending -= 1;
+          if (pending === 0) onBatchDone();
+          return;
+        }
+        if (characterMissingUrls.has(url)) {
+          pending -= 1;
+          if (pending === 0) onBatchDone();
+          return;
+        }
+
+        const audio = new Audio();
+        audio.preload = 'auto';
+        const handleOk = () => {
+          audio.removeEventListener('canplaythrough', handleOk);
+          audio.removeEventListener('loadeddata', handleOk);
+          audio.removeEventListener('error', handleErr);
+          characterLoadedUrls.add(url);
+          characterAudioCache.set(url, audio);
+          foundAnyInBatch = true;
+          pending -= 1;
+          if (pending === 0) onBatchDone();
+        };
+        const handleErr = () => {
+          audio.removeEventListener('canplaythrough', handleOk);
+          audio.removeEventListener('loadeddata', handleOk);
+          audio.removeEventListener('error', handleErr);
+          characterMissingUrls.add(url);
+          characterAudioCache.delete(url);
+          pending -= 1;
+          if (pending === 0) onBatchDone();
+        };
+
+        audio.addEventListener('canplaythrough', handleOk, { once: true });
+        audio.addEventListener('loadeddata', handleOk, { once: true });
+        audio.addEventListener('error', handleErr, { once: true });
+        audio.src = url;
+      });
+    }
+
     function preloadFighterSounds(side) {
-      ['golpe', 'combo', 'super', 'donacion', 'victoria'].forEach(ev => {
+      const slugs = getFighterSlugs(side);
+      characterGolpeCursor[side] = 0;
+      probeGolpeVariant(side, slugs, 0, 0);
+
+      ['super', 'donacion', 'victoria'].forEach(ev => {
         const urls = getFighterSoundCandidates(side, ev);
         urls.forEach(url => {
           if (characterMissingUrls.has(url) || characterAudioCache.has(url)) return;
           const audio = new Audio();
           audio.preload = 'auto';
+          audio.addEventListener('loadeddata', () => {
+            characterLoadedUrls.add(url);
+          }, { once: true });
           audio.addEventListener('error', () => {
             characterMissingUrls.add(url);
             characterAudioCache.delete(url);
@@ -1292,42 +1378,60 @@
       });
     }
 
+    function playAudioUrl(url, vol, onFail) {
+      let audio = characterAudioCache.get(url);
+      if (!audio) {
+        audio = new Audio();
+        audio.preload = 'auto';
+        characterAudioCache.set(url, audio);
+      }
+
+      audio.volume = vol;
+      audio.muted = !state.soundEnabled;
+      try { audio.currentTime = 0; } catch (e) {}
+
+      const onError = () => {
+        audio.removeEventListener('error', onError);
+        characterMissingUrls.add(url);
+        characterLoadedUrls.delete(url);
+        characterAudioCache.delete(url);
+        if (onFail) onFail();
+      };
+
+      audio.addEventListener('error', onError, { once: true });
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          audio.removeEventListener('error', onError);
+          if (onFail) onFail();
+        });
+      }
+    }
+
     function playCharacterVoice(side, eventType) {
       if (!state.soundEnabled || state.sfxVolume <= 0) return;
+      const vol = Math.max(0, Math.min(1, state.sfxVolume / 100));
+
+      if (eventType === 'golpe') {
+        rebuildGolpePlaylist(side);
+        const playlist = characterGolpePlaylists[side];
+        if (playlist && playlist.length > 0) {
+          const idx = characterGolpeCursor[side] % playlist.length;
+          const url = playlist[idx];
+          characterGolpeCursor[side] = (idx + 1) % playlist.length;
+          playAudioUrl(url, vol, () => {
+            rebuildGolpePlaylist(side);
+          });
+          return;
+        }
+      }
 
       const candidates = getFighterSoundCandidates(side, eventType).filter(u => !characterMissingUrls.has(u));
-      const vol = Math.max(0, Math.min(1, state.sfxVolume / 100));
 
       const tryAt = (idx) => {
         if (idx >= candidates.length) return;
-
         const url = candidates[idx];
-        let audio = characterAudioCache.get(url);
-        if (!audio) {
-          audio = new Audio();
-          audio.preload = 'auto';
-          characterAudioCache.set(url, audio);
-        }
-
-        audio.volume = vol;
-        audio.muted = !state.soundEnabled;
-        try { audio.currentTime = 0; } catch (e) {}
-
-        const onError = () => {
-          audio.removeEventListener('error', onError);
-          characterMissingUrls.add(url);
-          characterAudioCache.delete(url);
-          tryAt(idx + 1);
-        };
-
-        audio.addEventListener('error', onError, { once: true });
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            audio.removeEventListener('error', onError);
-            tryAt(idx + 1);
-          });
-        }
+        playAudioUrl(url, vol, () => tryAt(idx + 1));
       };
 
       tryAt(0);
@@ -1831,8 +1935,6 @@
         avatarBlue: state.blue.avatarName,
         avatarRed: state.red.avatarName,
         hitPts: document.getElementById('input-hit-pts').value,
-        comboPts: document.getElementById('input-combo-pts').value,
-        comboRequiredHits: state.comboRequiredHits,
         superPts: document.getElementById('input-super-pts').value,
         goalPoints: state.goalPoints,
         userCooldownSec: state.userCooldownSec,
@@ -1936,12 +2038,6 @@
         state.donationOffset = { x: Number(p.donationOffset.x) || 0, y: Number(p.donationOffset.y) || 0 };
       }
       if (p.hitPts) document.getElementById('input-hit-pts').value = p.hitPts;
-      if (p.comboPts) document.getElementById('input-combo-pts').value = p.comboPts;
-      if (typeof p.comboRequiredHits === 'number') {
-        state.comboRequiredHits = Math.max(2, Math.min(15, p.comboRequiredHits));
-        const ch = document.getElementById('input-combo-hits');
-        if (ch) ch.value = state.comboRequiredHits;
-      }
       if (p.superPts) document.getElementById('input-super-pts').value = p.superPts;
       if (p.blueName) document.getElementById('input-blue-name').value = p.blueName;
       if (p.redName) document.getElementById('input-red-name').value = p.redName;
@@ -2002,7 +2098,6 @@
       updateMatchSettings();
       updateUserCooldown();
       updateTiebreakerGoal();
-      updateComboSettings();
       updateHUD();
       updateCameraUI();
       updateBgUI();
@@ -2493,91 +2588,7 @@
       debouncedSave();
     }
 
-    /* ======================= COMBO POR MENSAJES DEL CHAT Y RANKING POR EQUIPO ======================= */
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
 
-    function renderComboRankingBoxes() {
-      const total = state.comboRequiredHits;
-      const comboPts = Math.max(1, parseInt(document.getElementById('input-combo-pts')?.value, 10) || 12);
-
-      const rewB = document.getElementById('combo-reward-blue');
-      const rewR = document.getElementById('combo-reward-red');
-      if (rewB) rewB.textContent = `+${comboPts}`;
-      if (rewR) rewR.textContent = `+${comboPts}`;
-
-      const sumHits = document.getElementById('panel-combo-hits-summary');
-      const sumPts = document.getElementById('panel-combo-pts-summary');
-      const chatRule = document.getElementById('chat-header-combo-rule');
-      if (sumHits) sumHits.textContent = `${total} mensajes`;
-      if (sumPts) sumPts.textContent = `+${comboPts}`;
-      if (chatRule) chatRule.textContent = `⚡ ${total} mensajes = +${comboPts}`;
-
-      ['blue', 'red'].forEach(side => {
-        const fighter = state[side];
-        const current = Math.min(total, fighter.comboHits || 0);
-        const counterEl = document.getElementById(`combo-counter-${side}`);
-        if (counterEl) {
-          counterEl.textContent = `Combo ${current}/${total}`;
-        }
-
-        const rankingEl = document.getElementById(`combo-ranking-${side}`);
-        if (!rankingEl) return;
-
-        const entries = Array.from(fighter.comboUsers.entries())
-          .sort((a, b) => b[1] - a[1]);
-
-        if (entries.length === 0) {
-          rankingEl.innerHTML = `<span class="text-slate-400 italic text-[9px]">Sin mensajes aún</span>`;
-          return;
-        }
-
-        const userColor = side === 'blue' ? 'text-cyan-200' : 'text-rose-200';
-        const badgeColor = side === 'blue' ? 'text-sky-300' : 'text-rose-300';
-        rankingEl.innerHTML = entries.map(([user, count]) =>
-          `<span class="inline-flex items-center gap-0.5 font-bold ${userColor} text-[10px]">${escapeHtml(user)} <strong class="${badgeColor} font-arcade text-[9px]">+${count}</strong></span>`
-        ).join(' ');
-      });
-    }
-
-    function updateComboSettings() {
-      const inputHits = document.getElementById('input-combo-hits');
-      const required = Math.max(2, Math.min(15, parseInt(inputHits ? inputHits.value : 7, 10) || 7));
-      state.comboRequiredHits = required;
-      if (state.blue.comboHits >= required) {
-        state.blue.comboHits = 0;
-        state.blue.comboUsers.clear();
-      }
-      if (state.red.comboHits >= required) {
-        state.red.comboHits = 0;
-        state.red.comboUsers.clear();
-      }
-      renderComboRankingBoxes();
-      debouncedSave();
-    }
-
-    function registerComboHit(side, username = '@usuario') {
-      const fighter = state[side];
-      const cleanUser = username.startsWith('@') ? username : `@${username}`;
-      fighter.comboHits = (fighter.comboHits || 0) + 1;
-      fighter.comboUsers.set(cleanUser, (fighter.comboUsers.get(cleanUser) || 0) + 1);
-      renderComboRankingBoxes();
-
-      if (fighter.comboHits >= state.comboRequiredHits) {
-        setTimeout(() => {
-          fighter.comboHits = 0;
-          fighter.comboUsers.clear();
-          renderComboRankingBoxes();
-        }, 220);
-        return true;
-      }
-      return false;
-    }
 
     /* ======================= DONACIONES / MVP ======================= */
     function recordDonation(username, amount) {
@@ -2664,75 +2675,6 @@
       addPointsToSide(side, hitPts, cleanUser, rawComment, {
         countsForTiebreaker: options.countsForTiebreaker !== false
       });
-
-      if (!state.isKO && options.countTowardsCombo !== false) {
-        const completedCombo = registerComboHit(side, cleanUser);
-        if (completedCombo) {
-          setTimeout(() => {
-            if (!state.isKO) {
-              executeCombo(side, cleanUser, `⚡ ¡Combo ${state.comboRequiredHits}/${state.comboRequiredHits} por ${state[side].name}!`);
-            }
-          }, 180);
-        }
-      }
-    }
-
-    function executeCombo(side, username='@sebas_fut10', rawComment='') {
-      if (state.isKO || state.inputLocked) return;
-      const comboPts = Math.max(1, parseInt(document.getElementById('input-combo-pts').value, 10) || 12);
-      state.inputLocked = true;
-      state.comboRush = {
-        side,
-        defSide: side === 'blue' ? 'red' : 'blue',
-        username,
-        rawComment,
-        totalPts: comboPts,
-        step: 0,
-        steps: 3
-      };
-      playCharacterVoice(side, 'combo');
-      showComboCallout(username, state[side].name, comboPts);
-      comboRushStep();
-    }
-
-    function comboRushStep() {
-      const rush = state.comboRush;
-      if (!rush) return;
-      const attacker = state[rush.side];
-      const defender = state[rush.defSide];
-      const isLast = rush.step === rush.steps - 1;
-
-      attacker.animState = 'attack';
-      attacker.animTimer = COMBO_FRAME_MS / 1000;
-      defender.animState = 'hurt';
-      defender.animTimer = COMBO_FRAME_MS / 1000;
-      state.attackerOnTop = rush.side;
-
-      state.screenShake = isLast ? 8 : 5;
-      state.flashAlpha = isLast ? 0.08 : 0.05;
-      state.flashColor = '#fbbf24';
-      playSound(isLast ? 'comboFinish' : 'comboHit');
-
-      const w = canvasContainer.clientWidth, h = canvasContainer.clientHeight;
-      const impactX = rush.side === 'blue' ? w * 0.60 : w * 0.40;
-      const impactY = h * 0.56;
-      spawnParticles(impactX, impactY, '#fbbf24', isLast ? 16 : 9);
-      addImpactGlow(impactX, impactY, '#fbbf24', isLast ? 105 : 70, 0.25);
-
-      rush.step += 1;
-      if (rush.step < rush.steps) {
-        setTimeout(comboRushStep, COMBO_FRAME_MS);
-      } else {
-        setTimeout(() => {
-          const ptsToAdd = rush.totalPts;
-          const user = rush.username;
-          const msg = rush.rawComment;
-          const s = rush.side;
-          state.inputLocked = false;
-          state.comboRush = null;
-          addPointsToSide(s, ptsToAdd, user, msg, { isCombo: true, countsForTiebreaker: false });
-        }, 120);
-      }
     }
 
     function buildSuperPhases() {
@@ -2980,7 +2922,6 @@
       koOverlay.classList.remove('hidden');
       state.inputLocked = false;
       state.superSeq = null;
-      state.comboRush = null;
 
       state.currentRound = state.blue.wins + state.red.wins + 1;
       updateRoundDisplay();
@@ -3017,10 +2958,6 @@
       state.goalPoints = goal;
       state.blue.points = 0;
       state.red.points = 0;
-      state.blue.comboHits = 0;
-      state.red.comboHits = 0;
-      state.blue.comboUsers.clear();
-      state.red.comboUsers.clear();
       state.tiebreaker.active = false;
       state.tiebreaker.blue = 0;
       state.tiebreaker.red = 0;
@@ -3036,13 +2973,11 @@
       state.superFlashAlpha = 0;
       state.impactGlows = [];
       state.superSeq = null;
-      state.comboRush = null;
       state.inputLocked = false;
       state.ssnPriority = { activeSide: null, simBlockUntil: 0, ssnSwitchBlockUntil: 0 };
       document.getElementById('ko-overlay').classList.add('hidden');
       clearAvatarCrowns();
       updateTiebreakerUI();
-      renderComboRankingBoxes();
       resetCountdown();
       updateHUD();
       updateRoundDisplay();
@@ -3149,7 +3084,7 @@
       }
 
       state.userCooldowns.set(userKey, now);
-      executeHit(targetSide, cleanUser, message, { countTowardsCombo: true, countsForTiebreaker: true });
+      executeHit(targetSide, cleanUser, message, { countsForTiebreaker: true });
     }
     window.onLiveChatComment = processIncomingComment;
 
@@ -3221,20 +3156,11 @@
     }
 
     /* ======================= CALLOUTS / CAJA CHAT OPCIONAL ======================= */
-    function showComboCallout(username, fighterName, pts) {
-      const c = document.getElementById('callout-container');
-      const b = document.createElement('div');
-      b.className = 'animate-callout px-3 py-0.5 rounded-full border border-amber-300/80 text-[11px] font-black shadow tracking-wide bg-amber-500/90 text-slate-950';
-      b.textContent = `⚡ +${pts} COMBO DE ${state.comboRequiredHits} GOLPES POR ${fighterName} (${username})`;
-      c.innerHTML = '';
-      c.appendChild(b);
-    }
-
     function showSuperCallout(username, fighterName, pts) {
       const c = document.getElementById('callout-container');
       const b = document.createElement('div');
       b.className = 'animate-callout px-3.5 py-0.5 rounded-full border border-fuchsia-300/80 text-[11px] font-black shadow tracking-wide bg-purple-700/90 text-white';
-      b.textContent = `💎 +${pts} SÚPER COMBO DE ${username} POR ${fighterName}`;
+      b.textContent = `💎 +${pts} COMBO DONACIÓN DE ${username} POR ${fighterName}`;
       c.innerHTML = '';
       c.appendChild(b);
     }
@@ -3258,15 +3184,11 @@
     }
 
     /* ======================= DISPARADORES MANUALES Y SIMULADOR ======================= */
-    function triggerManualAction(side, mode) {
+    function triggerManualAction(side) {
       if (state.inputLocked || state.isKO) return;
       const u = getRandomSocialUser();
       const msg = buildNaturalComment(side);
-      if (mode === 'combo') {
-        executeCombo(side, u, msg);
-      } else {
-        executeHit(side, u, msg, { countTowardsCombo: true, countsForTiebreaker: true });
-      }
+      executeHit(side, u, msg, { countsForTiebreaker: true });
     }
 
     function triggerManualSuperDonation(side) {
@@ -3467,11 +3389,9 @@
     window.addEventListener('keydown', (e) => {
       if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
       const k = e.key.toLowerCase();
-      if (k==='q') triggerManualAction('blue', 'hit');
-      if (k==='w') triggerManualAction('blue', 'combo');
+      if (k==='q') triggerManualAction('blue');
       if (k==='e') triggerManualSuperDonation('blue');
-      if (k==='o') triggerManualAction('red', 'hit');
-      if (k==='p') triggerManualAction('red', 'combo');
+      if (k==='o') triggerManualAction('red');
       if (k==='u') triggerManualSuperDonation('red');
       if (k==='r') resetMatch();
     });
@@ -3499,7 +3419,6 @@
       const secondaryColor = isBlue ? '#7dd3fc' : '#fda4af';
       const isRoundEnded = state.isKO;
       const isSuperAtk = !isRoundEnded && state.superSeq && state.superSeq.side === side;
-      const isComboAtk = !isRoundEnded && state.comboRush && state.comboRush.side === side;
 
       let offsetX = 0, offsetY = 0, bodyTilt = 0;
       let weaponAngle = isBlue ? -0.45 : 0.45;
@@ -3523,13 +3442,6 @@
           ctx.beginPath(); ctx.arc(baseX+offsetX, baseY+offsetY-10, r, 0, Math.PI*2); ctx.stroke();
         }
         ctx.restore();
-      } else if (isComboAtk) {
-        const rush = state.comboRush;
-        offsetX = dir * (52 + (rush.step%2===0 ? 12 : 0));
-        offsetY = -6;
-        bodyTilt = dir * 0.24;
-        weaponAngle = dir * 1.2;
-        pose = 'attack';
       } else if (!isRoundEnded && fighter.animState === 'attack') {
         offsetX = dir * 62;
         offsetY = -5;
@@ -3839,7 +3751,6 @@
     async function init() {
       applyLayoutMode();
       resizeCanvas();
-      renderComboRankingBoxes();
       updateHUD();
       updateRoundDisplay();
       updateCountdownUI();
