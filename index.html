@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Chat Battle Arena — Carrera a 1,000</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root { --blue-glow:#38bdf8; --red-glow:#fb7185; --gold-glow:#fbbf24; --purple-glow:#a855f7; }
     * { box-sizing: border-box; }
@@ -153,9 +153,14 @@
       pointer-events: none;
     }
     .bubble-box-donation {
-      background: #140924;
+      background: linear-gradient(135deg, #1b0d2e 0%, #241208 100%);
       border: 2px solid #fbbf24;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85), 0 0 16px rgba(251, 191, 36, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.92), 0 0 18px rgba(251, 191, 36, 0.55);
+      z-index: 4;
+    }
+    .bubble-box-comment-blue,
+    .bubble-box-comment-red {
+      z-index: 2;
     }
     .bubble-box-comment-blue {
       background: #071726;
@@ -394,7 +399,7 @@
           <!-- CAPA 0: FONDO DEL MAPA -->
           <canvas id="bg-canvas" class="absolute inset-0 w-full h-full block z-0 pointer-events-none"></canvas>
 
-          <!-- CAPA 2.5 (z-25): DONACIONES (ARRIBA) Y COMENTARIOS NORMALES (ABAJO, SIN CORONA) CON OFFSETS -->
+          <!-- CAPA 2.5 (z-25): COMENTARIOS Y DONACIONES CON BORDE DORADO EN LA MISMA POSICIÓN -->
           <div id="avatar-crowns-layer" class="absolute inset-0 pointer-events-none overflow-hidden" style="z-index: 25;">
             <!-- DONACIÓN AZUL (ARRIBA) -->
             <div id="bubble-donation-blue" class="bubble-anchor bubble-box bubble-box-donation hidden">
@@ -402,7 +407,7 @@
                 <span id="crown-donation-blue-badge" class="text-[9px] font-black uppercase tracking-wider text-amber-300 truncate">Donación 👑⭐ $0</span>
                 <span id="crown-donation-blue-pts" class="font-arcade text-[9px] font-black text-amber-200 shrink-0">+30</span>
               </div>
-              <p id="crown-donation-blue-msg" class="text-[11px] font-extrabold text-white leading-snug break-words mt-0.5"></p>
+              <p id="crown-donation-blue-msg" class="text-[11.5px] font-medium tracking-[0.015em] text-amber-50 leading-snug break-words mt-0.5"></p>
             </div>
 
             <!-- COMENTARIO NORMAL AZUL (ABAJO - SIN CORONA) -->
@@ -411,7 +416,7 @@
                 <span id="crown-comment-blue-badge" class="text-[10px] font-black text-cyan-300 truncate">@usuario</span>
                 <span id="crown-comment-blue-pts" class="font-arcade text-[9px] font-black text-amber-300 shrink-0">+1</span>
               </div>
-              <p id="crown-comment-blue-msg" class="text-[11px] font-extrabold text-white leading-snug break-words mt-0.5"></p>
+              <p id="crown-comment-blue-msg" class="text-[11.5px] font-medium tracking-[0.015em] text-slate-100 leading-snug break-words mt-0.5"></p>
             </div>
 
             <!-- DONACIÓN ROJA (ARRIBA) -->
@@ -420,7 +425,7 @@
                 <span id="crown-donation-red-badge" class="text-[9px] font-black uppercase tracking-wider text-amber-300 truncate">Donación 👑⭐ $0</span>
                 <span id="crown-donation-red-pts" class="font-arcade text-[9px] font-black text-amber-200 shrink-0">+30</span>
               </div>
-              <p id="crown-donation-red-msg" class="text-[11px] font-extrabold text-white leading-snug break-words mt-0.5"></p>
+              <p id="crown-donation-red-msg" class="text-[11.5px] font-medium tracking-[0.015em] text-amber-50 leading-snug break-words mt-0.5"></p>
             </div>
 
             <!-- COMENTARIO NORMAL ROJO (ABAJO - SIN CORONA) -->
@@ -429,7 +434,7 @@
                 <span id="crown-comment-red-badge" class="text-[10px] font-black text-rose-300 truncate">@usuario</span>
                 <span id="crown-comment-red-pts" class="font-arcade text-[9px] font-black text-amber-300 shrink-0">+1</span>
               </div>
-              <p id="crown-comment-red-msg" class="text-[11px] font-extrabold text-white leading-snug break-words mt-0.5"></p>
+              <p id="crown-comment-red-msg" class="text-[11.5px] font-medium tracking-[0.015em] text-slate-100 leading-snug break-words mt-0.5"></p>
             </div>
           </div>
 
@@ -468,15 +473,13 @@
               <div id="score-box-blue" class="flex-1 px-2 py-1.5 rounded-l-2xl bg-gradient-to-b from-sky-500/95 to-blue-700/95 border-2 border-r border-cyan-300/90 flex flex-col items-center justify-center text-center transition-transform">
                 <span class="text-[10px] font-black uppercase tracking-wider text-cyan-100 truncate max-w-full drop-shadow" id="score-label-name-blue">CRIS</span>
                 <span id="bar-pts-blue" class="font-arcade text-3xl sm:text-4xl font-black text-white leading-none mt-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]">0</span>
-                <span class="text-[10px] font-extrabold text-cyan-100 leading-none mt-1">comentarios</span>
-              </div>
+                </div>
 
               <!-- CUADRO DERECHO (ROJO - MESSI) -->
               <div id="score-box-red" class="flex-1 px-2 py-1.5 rounded-r-2xl bg-gradient-to-b from-rose-500/95 to-red-700/95 border-2 border-l border-rose-300/90 flex flex-col items-center justify-center text-center transition-transform">
                 <span class="text-[10px] font-black uppercase tracking-wider text-rose-100 truncate max-w-full drop-shadow" id="score-label-name-red">MESSI</span>
                 <span id="bar-pts-red" class="font-arcade text-3xl sm:text-4xl font-black text-white leading-none mt-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.65)]">0</span>
-                <span class="text-[10px] font-extrabold text-rose-100 leading-none mt-1">comentarios</span>
-              </div>
+                </div>
             </div>
 
             <!-- META Y CUENTA REGRESIVA EN LA MISMA FILA -->
@@ -523,16 +526,6 @@
                 <div id="combo-ranking-red" class="team-combo-ranking text-[10px] leading-tight">
                   <span class="text-slate-400 italic text-[9px]">Esperando mensajes...</span>
                 </div>
-              </div>
-            </div>
-
-            <!-- ETIQUETAS EQUIPO CRIS / EQUIPO MESSI -->
-            <div class="w-full max-w-[98%] flex items-center justify-between gap-2">
-              <div class="flex-1 px-2.5 py-1 rounded-xl bg-sky-900/95 border-2 border-cyan-400/90 text-center text-xs sm:text-sm font-black text-cyan-100 uppercase shadow-lg tracking-wide truncate">
-                EQUIPO <span id="footer-blue-name" class="text-white underline">CRIS</span>
-              </div>
-              <div class="flex-1 px-2.5 py-1 rounded-xl bg-rose-900/95 border-2 border-rose-400/90 text-center text-xs sm:text-sm font-black text-rose-100 uppercase shadow-lg tracking-wide truncate">
-                EQUIPO <span id="footer-red-name" class="text-white underline">MESSI</span>
               </div>
             </div>
 
@@ -860,39 +853,20 @@
           </div>
           <div class="pt-2 border-t border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase text-cyan-300">💬 Offset Comentarios (Abajo)</span>
+              <span class="text-[10px] font-bold uppercase text-cyan-300">💬 Offset Mensajes y Donaciones</span>
               <button onclick="resetCommentOffset()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-amber-300 border border-slate-700">🔄 Reset</button>
             </div>
             <div>
               <div class="flex items-center justify-between text-[10px] font-bold">
-                <span class="text-slate-300">Offset X Comentarios</span><span id="com-x-label" class="text-white font-mono">0px</span>
+                <span class="text-slate-300">Offset X Mensajes</span><span id="com-x-label" class="text-white font-mono">0px</span>
               </div>
               <input id="com-x-slider" type="range" min="-300" max="300" step="1" value="0" oninput="setCommentOffsetX(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
             </div>
             <div>
               <div class="flex items-center justify-between text-[10px] font-bold">
-                <span class="text-slate-300">Offset Y Comentarios</span><span id="com-y-label" class="text-white font-mono">0px</span>
+                <span class="text-slate-300">Offset Y Mensajes</span><span id="com-y-label" class="text-white font-mono">0px</span>
               </div>
               <input id="com-y-slider" type="range" min="-300" max="300" step="1" value="0" oninput="setCommentOffsetY(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase text-amber-300">👑⭐ Offset Donaciones (Arriba)</span>
-              <button onclick="resetDonationOffset()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-amber-300 border border-slate-700">🔄 Reset</button>
-            </div>
-            <div>
-              <div class="flex items-center justify-between text-[10px] font-bold">
-                <span class="text-slate-300">Offset X Donaciones</span><span id="don-x-label" class="text-white font-mono">0px</span>
-              </div>
-              <input id="don-x-slider" type="range" min="-300" max="300" step="1" value="0" oninput="setDonationOffsetX(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-            </div>
-            <div>
-              <div class="flex items-center justify-between text-[10px] font-bold">
-                <span class="text-slate-300">Offset Y Donaciones</span><span id="don-y-label" class="text-white font-mono">0px</span>
-              </div>
-              <input id="don-y-slider" type="range" min="-300" max="300" step="1" value="0" oninput="setDonationOffsetY(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
             </div>
           </div>
 
@@ -1591,34 +1565,31 @@
         const donH = hasDon ? (donEl.offsetHeight || 54) : 0;
         const donW = hasDon ? (donEl.offsetWidth || 145) : 145;
 
-        // Comentarios normales van ABAJO (con su propio offset X/Y)
-        let comTop = screenY - 10 + state.commentOffset.y;
+        // Comentarios normales y donaciones comparten exactamente la misma posición y offset (la donación se sobrepone con borde dorado)
+        const sharedX = screenX + state.commentOffset.x;
+        const rawSharedTop = screenY - 10 + state.commentOffset.y;
+
         if (hasCom) {
-          const comX = screenX + state.commentOffset.x;
           const minX = comW / 2 + 8;
           const maxX = w - comW / 2 - 8;
-          const clampedX = Math.max(minX, Math.min(maxX, comX));
+          const clampedX = Math.max(minX, Math.min(maxX, sharedX));
 
           const minY = 152 + comH;
           const maxY = h - 78;
-          comTop = Math.max(minY, Math.min(maxY, comTop));
+          const clampedY = Math.max(minY, Math.min(maxY, rawSharedTop));
 
           comEl.style.left = `${Math.round(clampedX)}px`;
-          comEl.style.top = `${Math.round(comTop)}px`;
+          comEl.style.top = `${Math.round(clampedY)}px`;
         }
 
-        // Donaciones van ARRIBA del comentario normal (con su propio offset X/Y)
         if (hasDon) {
-          const donX = screenX + state.donationOffset.x;
           const minX = donW / 2 + 8;
           const maxX = w - donW / 2 - 8;
-          const clampedX = Math.max(minX, Math.min(maxX, donX));
+          const clampedX = Math.max(minX, Math.min(maxX, sharedX));
 
-          const baseAboveComment = hasCom ? (comTop - comH - 8) : (screenY - 10);
-          const rawDonTop = baseAboveComment + state.donationOffset.y;
           const minY = 152 + donH;
           const maxY = h - 78;
-          const clampedY = Math.max(minY, Math.min(maxY, rawDonTop));
+          const clampedY = Math.max(minY, Math.min(maxY, rawSharedTop));
 
           donEl.style.left = `${Math.round(clampedX)}px`;
           donEl.style.top = `${Math.round(clampedY)}px`;
@@ -3278,7 +3249,7 @@
       const userColor = side === 'blue' ? 'text-cyan-400' : side === 'red' ? 'text-rose-400' : 'text-amber-300';
       row.innerHTML = `
         <span class="font-black ${userColor} shrink-0">${username}:</span>
-        <span class="text-slate-200 break-words">${text}</span>
+        <span class="text-slate-200 font-normal tracking-[0.01em] break-words">${text}</span>
         ${isEvent ? '<span class="ml-auto shrink-0 text-[9px] px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black">COMBO</span>' : ''}
       `;
       feed.appendChild(row);
